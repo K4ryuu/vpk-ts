@@ -1,6 +1,6 @@
 {
    "name": "vpk-tools",
-   "version": "1.0.2",
+   "version": "1.0.3",
    "type": "module",
    "description": "Zero-dependency Valve VPK archive reader/writer for Node.js and Bun. Full v1/v2 support with CRC32 + MD5 verification, multi-chunk archives and a CLI.",
    "main": "dist/index.cjs",
@@ -54,10 +54,10 @@
    "devDependencies": {
       "@ianlucas/depot-downloader": "^3.4.0",
       "@stylistic/eslint-plugin": "^5.10.0",
-      "@typescript-eslint/eslint-plugin": "^8.60.0",
-      "@typescript-eslint/parser": "^8.60.0",
+      "@typescript-eslint/eslint-plugin": "^8.65.0",
+      "@typescript-eslint/parser": "^8.65.0",
       "bun-types": "^1.3.14",
-      "eslint": "^10.4.0",
+      "eslint": "^10.8.0",
       "eslint-plugin-unused-imports": "^4.4.1",
       "tsup": "^8.5.1",
       "typescript": "^6.0.3"

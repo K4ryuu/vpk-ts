@@ -4,6 +4,31 @@ All notable changes to this project will be documented here.
 
 ---
 
+## 1.0.3 - 2026-07-30
+
+### Changed
+
+- `eslint` 10.4.0 to 10.8.0, `@typescript-eslint/*` 8.60.0 to 8.65.0. Dev tooling only, the published output is unchanged.
+
+---
+
+## 1.0.2 - 2026-06-11
+
+### Changed
+
+- Minification disabled. The published bundle stays readable and stack traces keep their original identifiers.
+- References updated after the rename, website contact link added to the issue templates.
+
+---
+
+## 1.0.1 - 2026-06-11
+
+### Changed
+
+- Package renamed from `vpk-ts` to `vpk-tools` on npm for typosquat protection. The API and the repository name are unchanged.
+
+---
+
 ## 1.0.0 - 2026-06-10
 
 Initial release.
