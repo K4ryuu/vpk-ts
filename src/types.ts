@@ -149,3 +149,68 @@ export interface VpkSignature {
   publicKey: Buffer | null;
   signature: Buffer | null;
 }
+
+/** Low-level synchronous data source providing positioned byte reads. */
+export interface DataSource {
+  readAt(offset: number, length: number): Buffer;
+  size(): number;
+  close(): void;
+}
+
+/** File pending placement in an archive by {@link VpkWriter}. */
+export interface PendingFile {
+  ext: string;
+  dir: string;
+  name: string;
+  /** Buffer, or a lazy loader resolved at build time (used by `VpkWriter.from`). */
+  source: Buffer | (() => Buffer);
+  preload: number | true;
+}
+
+/** File assigned a concrete offset and archive index in the output. */
+export interface PlacedFile {
+  ext: string;
+  dir: string;
+  name: string;
+  data: Buffer;
+  crc: number;
+  preloadBytes: number;
+  archiveIndex: number;
+  entryOffset: number;
+}
+
+/** Parsed command-line arguments for the CLI. */
+export interface ParsedArgs {
+  positional: string[];
+  flags: Map<string, string | true>;
+}
+
+/** High-resolution timer instance. */
+export interface Timer {
+  (): number;
+  elapsed(): number;
+}
+
+/** Execution measurement result. */
+export interface MeasureResult<T> {
+  result: T;
+  durationMs: number;
+}
+
+/** Performance and I/O metrics collected during scan/read operations. */
+export interface ScanMetrics {
+  readCount: number;
+  bytesRead: number;
+  cacheHits: number;
+  cacheMisses: number;
+  durationMs: number;
+  timings: Map<string, number>;
+}
+
+/** Execution context for tracing and profiling async reader pipelines. */
+export interface ScanContext {
+  id?: string;
+  metrics: ScanMetrics;
+  cache?: Map<string, unknown> | WeakMap<object, unknown>;
+  [key: string]: unknown;
+}

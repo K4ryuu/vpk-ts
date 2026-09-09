@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented here.
 
+## 1.1.0 - 2026-09-09
+
+### Added
+
+- **Profiling & Async Context (`src/context.ts`)** - Zero-dependency timers (`startTimer`, `measure`, `measureAsync`) and `AsyncLocalStorage`-based scan context (`runWithContext`, `getScanContext`, `createScanMetrics`) to trace I/O calls, byte counts, and cache hits across async reader flows.
+- **WeakMap & fast-path memory optimizations** - Internal `WeakMap` caching for decoded entry buffers and cached `files()` arrays, bringing hot-path operations down to 0.00 B / iteration.
+- **Mitata benchmark suite (`examples/bench/index.ts`)** - Micro-benchmarks for CRC32, archive packing, tree parsing, and cached lookups via `bun run bench`.
+- **Dual CJS & ESM declarations** - Build script emits parallel `.d.ts` and `.d.mts` declarations for strict NodeNext and bundler module resolution.
+
+### Changed
+
+- **Native Bun build system** - Dropped `tsup` in favor of a fast Bun build script (`scripts/build.ts`) compiling CJS (`dist/*.js`), ESM (`dist/*.mjs`), and TypeScript declarations in parallel.
+- **Zero path leakage** - Embedded CLI version via Bun `define` (`__CLI_VERSION__`), completely eliminating local filesystem paths from the bundled output and avoiding runtime `fs.readFileSync` calls.
+- **Linting modernized** - Replaced ESLint and its plugins with `oxlint --deny-warnings` for near-instant linting.
+- **Repository layout** - Renamed `test/` to `tests/`, moved `CONTRIBUTING.md` and added `CODEOWNERS` to `.github/`.
+- **Dependencies** - All dev dependencies updated to latest stable versions (`bun-types` 1.4.2, `oxlint` 1.82.0, `mitata` 1.0.34); zero runtime dependencies preserved.
+
 ---
 
 ## 1.0.3 - 2026-07-30

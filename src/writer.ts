@@ -4,30 +4,10 @@ import { join, relative } from "path";
 import { createHash, createPrivateKey, createPublicKey, KeyObject, sign as cryptoSign } from "crypto";
 import { crc32 } from "./crc32.js";
 import { DIR_ARCHIVE_INDEX, ENTRY_TERMINATOR, VPK_SIGNATURE } from "./types.js";
-import type { AddFileOptions, WriteOptions, WriterOptions } from "./types.js";
+import type { AddFileOptions, PendingFile, PlacedFile, WriteOptions, WriterOptions } from "./types.js";
 import type { VpkReader } from "./reader.js";
 
 const MAX_PRELOAD = 0xffff; // u16 in the entry record
-
-interface PendingFile {
-  ext: string;
-  dir: string;
-  name: string;
-  /** Buffer, or a lazy loader resolved at build time (used by `VpkWriter.from`). */
-  source: Buffer | (() => Buffer);
-  preload: number | true;
-}
-
-interface PlacedFile {
-  ext: string;
-  dir: string;
-  name: string;
-  data: Buffer;
-  crc: number;
-  preloadBytes: number;
-  archiveIndex: number;
-  entryOffset: number;
-}
 
 function md5(data: Buffer): Buffer {
   return createHash("md5").update(data).digest();

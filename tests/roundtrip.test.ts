@@ -1,3 +1,4 @@
+/// <reference types="bun-types" />
 import { describe, expect, it } from "bun:test";
 import { mkdtempSync, mkdirSync, rmSync, existsSync, writeFileSync } from "fs";
 import { tmpdir } from "os";

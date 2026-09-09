@@ -6,6 +6,7 @@ import { crc32 } from "./crc32.js";
 import { parseArchiveMD5Section, parseChecksums, parseHeader, parseSignatureSection, parseTree } from "./format.js";
 import { DIR_ARCHIVE_INDEX } from "./types.js";
 import type { ArchiveMD5Entry, ReadStreamOptions, VerifyResult, VpkChecksums, VpkEntry, VpkHeader, VpkSignature } from "./types.js";
+import { getScanContext } from "./context.js";
 
 async function readAt(handle: FileHandle, offset: number, length: number): Promise<Buffer> {
   const buf = Buffer.allocUnsafe(length);
@@ -44,6 +45,8 @@ export class AsyncVpkReader {
   private readonly chunkBase: string | null;
   private readonly chunks = new Map<number, FileHandle>();
   private readonly treeBuffer: Buffer;
+  private readonly entryCache = new WeakMap<VpkEntry, Buffer>();
+  private cachedFiles: string[] | null = null;
   private closed = false;
 
   private constructor(
@@ -105,7 +108,10 @@ export class AsyncVpkReader {
 
   /** All file paths in the archive. */
   files(): string[] {
-    return [...this.entries.keys()];
+    if (this.cachedFiles === null) {
+      this.cachedFiles = [...this.entries.keys()];
+    }
+    return this.cachedFiles;
   }
 
   /** Number of files in the archive. */
@@ -134,8 +140,23 @@ export class AsyncVpkReader {
 
   /** Reads the complete content of a directory entry. */
   async readEntry(entry: VpkEntry): Promise<Buffer> {
-    if (entry.entryLength === 0)
+    const ctx = getScanContext();
+    if (ctx) {
+      ctx.metrics.readCount++;
+      ctx.metrics.bytesRead += entry.totalLength;
+    }
+
+    const cached = this.entryCache.get(entry);
+    if (cached !== undefined) {
+      if (ctx) ctx.metrics.cacheHits++;
+      return cached;
+    }
+    if (ctx) ctx.metrics.cacheMisses++;
+
+    if (entry.entryLength === 0) {
+      this.entryCache.set(entry, entry.preloadData);
       return entry.preloadData;
+    }
 
     let data: Buffer;
     if (entry.archiveIndex === DIR_ARCHIVE_INDEX) {
@@ -145,7 +166,9 @@ export class AsyncVpkReader {
       data = await readAt(await this.chunk(entry.archiveIndex), entry.entryOffset, entry.entryLength);
     }
 
-    return entry.preloadBytes > 0 ? Buffer.concat([entry.preloadData, data]) : data;
+    const result = entry.preloadBytes > 0 ? Buffer.concat([entry.preloadData, data]) : data;
+    this.entryCache.set(entry, result);
+    return result;
   }
 
   /**
@@ -169,6 +192,19 @@ export class AsyncVpkReader {
     const to = Math.min(from + (length ?? entry.totalLength), entry.totalLength);
     if (to <= from)
       return Buffer.alloc(0);
+
+    const ctx = getScanContext();
+    if (ctx) {
+      ctx.metrics.readCount++;
+      ctx.metrics.bytesRead += (to - from);
+    }
+
+    const cached = this.entryCache.get(entry);
+    if (cached !== undefined) {
+      if (ctx) ctx.metrics.cacheHits++;
+      return cached.subarray(from, to);
+    }
+    if (ctx) ctx.metrics.cacheMisses++;
 
     const parts: Buffer[] = [];
     if (from < entry.preloadBytes)
@@ -328,6 +364,7 @@ export class AsyncVpkReader {
       return;
 
     this.closed = true;
+    this.cachedFiles = null;
     await this.dir.close();
     await Promise.all([...this.chunks.values()].map((handle) => handle.close()));
     this.chunks.clear();
@@ -361,5 +398,8 @@ export class AsyncVpkReader {
 }
 
 function normalizePath(path: string): string {
+  if (!path.includes("\\") && !path.startsWith("/")) {
+    return path;
+  }
   return path.replace(/\\/g, "/").replace(/^\/+/, "");
 }

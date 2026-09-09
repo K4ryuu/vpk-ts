@@ -1,3 +1,4 @@
+/// <reference types="bun-types" />
 /**
  * Serve files straight out of a VPK over HTTP, with Range support.
  * No full-file buffering - a 30 MB sound file streams in 256 KB slices.

@@ -20,6 +20,6 @@
     "resolveJsonModule": true,
     "types": ["bun-types"]
   },
-  "include": ["src/**/*", "test/**/*", "scripts/**/*", "examples/**/*"],
+  "include": ["src/**/*", "tests/**/*", "scripts/**/*", "examples/**/*"],
   "exclude": ["node_modules", "dist"]
 }

@@ -1,6 +1,7 @@
+/// <reference types="bun-types" />
 /**
  * Pulls real CS2 VPK fixtures straight from Steam (anonymous login) into
- * test/fixtures/real/ via DepotDownloader.
+ * tests/fixtures/real/ via DepotDownloader.
  *
  * Two passes: grab pak01_dir.vpk first, then parse it with our own reader to
  * find the smallest chunk archive and grab that too - so CRC tests run against
@@ -17,7 +18,7 @@ const DEPOT_ID = "2347770"; // CS2 shared content depot
 const DIR_VPK = "game/csgo/pak01_dir.vpk";
 
 const root = join(import.meta.dir, "..");
-const fixtureDir = join(root, "test/fixtures/real");
+const fixtureDir = join(root, "tests/fixtures/real");
 const binaryPath = join(root, "node_modules/@ianlucas/depot-downloader/dist/DepotDownloader/DepotDownloader");
 
 if (!existsSync(binaryPath)) {

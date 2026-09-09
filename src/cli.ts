@@ -2,21 +2,16 @@
 
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "fs";
 import { basename, dirname, join } from "path";
-import { fileURLToPath } from "url";
 import { diffVpks, VpkReader, VpkWriter } from "./index.js";
-import type { WriteOptions } from "./index.js";
+import type { ParsedArgs, WriteOptions } from "./index.js";
+
+declare const __CLI_VERSION__: string | undefined;
 
 function getPackageVersion(): string {
-  try {
-    const __dirname = dirname(fileURLToPath(import.meta.url));
-    for (const rel of ["../package.json", "../../package.json"]) {
-      const path = join(__dirname, rel);
-      if (existsSync(path))
-        return JSON.parse(readFileSync(path, "utf8")).version || "1.0.0";
-    }
-  } catch {}
-
-  return "1.0.0";
+  if (typeof __CLI_VERSION__ !== "undefined" && __CLI_VERSION__) {
+    return __CLI_VERSION__;
+  }
+  return "1.1.0";
 }
 
 function printHelp(): void {
@@ -73,11 +68,6 @@ function formatBytes(bytes: number): string {
     return `${(bytes / 1024).toFixed(1)} KB`;
 
   return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
-}
-
-interface ParsedArgs {
-  positional: string[];
-  flags: Map<string, string | true>;
 }
 
 function parseArgs(argv: string[]): ParsedArgs {

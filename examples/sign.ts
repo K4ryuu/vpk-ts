@@ -1,3 +1,4 @@
+/// <reference types="bun-types" />
 /**
  * Sign an archive with an RSA key and verify it, vpk.exe style.
  * Generates a throwaway keypair so you can just run it.

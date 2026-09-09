@@ -1,3 +1,4 @@
+/// <reference types="bun-types" />
 import { describe, expect, it } from "bun:test";
 import { VpkReader, crc32 } from "../src/index.js";
 

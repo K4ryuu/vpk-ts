@@ -1,3 +1,4 @@
+/// <reference types="bun-types" />
 /**
  * Pull text files (configs, scripts, schemes) out of a VPK and print them.
  * Pass a path inside the archive to dump that exact file, or let it

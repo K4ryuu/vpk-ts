@@ -1,3 +1,4 @@
+/// <reference types="bun-types" />
 /**
  * Quick tour: open a VPK, poke around, check integrity.
  * Run: bun run examples/inspect.ts <path/to/pak01_dir.vpk>

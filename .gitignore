@@ -1,12 +1,28 @@
 node_modules/
 dist/
+coverage/
 docs/
+
+# Environment and local configs
 .env
 .env.local
 .env.*.local
+*.local*
 *.log
 .DS_Store
-coverage/
 *.tsbuildinfo
 
+# IDE & Assistant directories
+.claude/
+.antigravity/
+.idea/
+.vscode/
+
+# Alternative lockfiles
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# Test fixtures
+tests/fixtures/real/
 test/fixtures/real/

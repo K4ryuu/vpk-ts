@@ -1,3 +1,4 @@
+/// <reference types="bun-types" />
 /**
  * Edit an archive (add/replace/remove) and diff the result against the original.
  * Everything runs in a temp dir, nothing touches your files.

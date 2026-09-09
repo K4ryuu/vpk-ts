@@ -1,3 +1,4 @@
+/// <reference types="bun-types" />
 import { describe, expect, it } from "bun:test";
 import { existsSync, readdirSync } from "fs";
 import { dirname, join } from "path";
